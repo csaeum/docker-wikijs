@@ -1,0 +1,32 @@
+# .gitignore - Wiki.js - START
+
+# ========================================
+# Laufzeitdaten (niemals ins Git)
+# ========================================
+# Bind-Mounts: PostgreSQL-Daten und Wiki.js-Daten
+volumes/
+
+# ========================================
+# CI/CD Build-Artefakte (lokaler Pipeline-Test)
+# ========================================
+dist/
+
+# ========================================
+# Lokale Overrides / echte Secrets
+# ========================================
+.env.local
+.env.*.local
+docker-compose.*.local.yml
+docker-compose.*.local.yaml
+
+# Sicherungskopien vom manuellen Editieren auf dem Server
+*.bak
+*.bak-*
+
+# ========================================
+# IDE / OS
+# ========================================
+*.iml
+.DS_Store
+
+# .gitignore - Wiki.js - ENDE

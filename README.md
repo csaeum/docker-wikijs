@@ -1,0 +1,121 @@
+<!-- README.md - Wiki.js - START -->
+# Wiki.js 3 – Stack-Template
+
+Selbst gehostetes [Wiki.js 3](https://github.com/requarks/wiki) mit PostgreSQL 17 hinter dem
+zentralen Traefik-Proxy (Let's Encrypt, HTTP→HTTPS-Redirect, Security-Header, Kompression).
+
+> **Template-Hinweis:** `.env` enthält nur Platzhalter (`CHANGE_ME`, `example.*`).
+> Vor dem Einsatz anpassen, Passwörter gemäß Anleitung im `.env`-Kopf erzeugen
+> (`openssl rand -hex 32`). Werte, die je in Git lagen, gelten als kompromittiert → **rotieren**.
+
+---
+
+## 1. Voraussetzungen
+
+- Docker + Docker Compose v2
+- Externes Netz **`traefik_proxy_network`** (Traefik-Stack `docker-traefik-proxy`)
+- Traefik mit den Entrypoints **`web-http`** (Port 80) und **`websecure-https`** (Port 443),
+  dem Zertifikats-Resolver `letsEncrypt` und den Middlewares `security-headers`, `compression`
+  und `redirect-to-https` (alle `@file`)
+- DNS: Jede Domain aus der Host-Regel zeigt auf den Server (A bzw. AAAA-Eintrag)
+
+---
+
+## 2. Einrichten und starten
+
+> **Wichtig:** `docker compose` **immer aus diesem Stack-Verzeichnis** starten (relative Bind-Mounts).
+
+```bash
+# 1. Echte Werte in .env.local anlegen (steht in .gitignore, nie committen)
+cp .env .env.local
+chmod 600 .env.local
+# -> in .env.local alle CHANGE_ME ersetzen (Anleitung steht im Kopf der .env)
+
+# 2. Volume-Ordner anlegen (Wiki.js läuft im Container als UID 1000)
+install -d -o 1000 -g 1000 -m 750 volumes/wiki-data/cache volumes/wiki-data/content volumes/wiki-data/repo
+
+# 3. Konfiguration prüfen und starten
+docker compose --env-file .env --env-file .env.local config -q
+docker compose --env-file .env --env-file .env.local up -d
+```
+
+Der Ordner `volumes/db` wird von PostgreSQL beim ersten Start selbst angelegt (UID 999).
+Beim allerersten Start wird der Admin-Account aus `ADMIN_EMAIL` / `ADMIN_PASS` angelegt.
+Danach das Passwort im Wiki ändern.
+
+---
+
+## 3. Persistente Daten
+
+| Pfad | Inhalt | Eigentümer |
+|------|--------|------------|
+| `volumes/db` | PostgreSQL-Daten (Seiten, Benutzer, Einstellungen) | UID 999 |
+| `volumes/wiki-data` | `/wiki/data` im Container: Cache, lokale Inhalte, Git-Sync-Repo | UID 1000 |
+
+Beide Ordner gehören **nicht** ins Git (`volumes/` ist in `.gitignore`).
+
+---
+
+## 4. Domains
+
+Die Host-Regel steht in den Traefik-Labels des Dienstes `wiki` in `docker-compose.yml` und
+gilt für den HTTP-Router (Redirect) und den HTTPS-Router. Weitere Domains dort in beiden
+Regeln ergänzen, danach `docker compose up -d`.
+
+---
+
+## 5. Updates
+
+```bash
+docker compose --env-file .env --env-file .env.local pull wiki
+docker compose --env-file .env --env-file .env.local up -d
+```
+
+`WIKI_VERSION` in `.env` steuert den Tag: `3` (neuestes 3.x), `3.11` (nur Patches) oder
+`3.11.0` (exakt). Vor einem Update ein DB-Backup ziehen.
+
+---
+
+## 6. Hinweise / Stolpersteine
+
+- **Entrypoint-Namen:** In diesem Traefik heißen sie `web-http` und `websecure-https`. Ein Label
+  mit `websecure` legt keinen Router an → Traefik antwortet mit **404**.
+- **`DB_PASS`** wird nur beim ersten Start der Datenbank gesetzt. Eine spätere Änderung in der
+  `.env` ändert das Passwort in der bestehenden DB **nicht** (dort per `ALTER USER` ändern).
+- **`ADMIN_EMAIL` / `ADMIN_PASS`** wirken nur beim ersten Start. Existiert der Admin, werden sie ignoriert.
+- **PostgreSQL bleibt bei 17.** Die Wiki.js-Doku nutzt 18 mit anderem Datenverzeichnis
+  (`/var/lib/postgresql`); ein Wechsel braucht eine Migration der Daten.
+- **DNS:** Zeigt eine Domain noch auf einen anderen Host, kommt das Zertifikat nicht und die
+  Seite ist nicht erreichbar.
+
+---
+
+## 7. Nützliche Befehle
+
+```bash
+docker compose --env-file .env --env-file .env.local config -q   # Konfiguration validieren
+docker compose --env-file .env --env-file .env.local ps          # Status
+docker compose logs -f wiki                                      # Wiki.js-Log
+docker compose logs -f db                                        # Datenbank-Log
+docker compose down                                              # Stoppen (Daten bleiben erhalten)
+```
+
+<!-- README.md - Wiki.js - ENDE -->
+
+## Lizenz
+
+Copyright (C) 2026 Christian Säum – web-seo-consulting.eu
+
+Dieses Projekt steht unter der GNU Affero General Public License, Version 3
+oder (nach deiner Wahl) einer späteren Version (`AGPL-3.0-or-later`). Der
+vollständige Lizenztext steht in der Datei [`LICENSE`](LICENSE).
+
+Du darfst die Software nutzen, weitergeben und – auch kommerziell – verkaufen.
+Gibst du eine veränderte Fassung weiter oder betreibst du sie über ein
+Netzwerk (z. B. als Dienst), muss deren vollständiger Quellcode ebenfalls
+unter der `AGPL-3.0-or-later` verfügbar sein. Der Copyright-Hinweis und die
+Nennung des ursprünglichen Autors dürfen nicht entfernt werden.
+
+Diese Angabe betrifft nur die in diesem Repository enthaltenen eigenen
+Dateien (Konfiguration, Skripte, Anpassungen). Eingebundene Fremdsoftware und
+Container-Images unterliegen weiterhin ihren eigenen Lizenzen.
