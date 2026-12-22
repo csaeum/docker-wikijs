@@ -5,7 +5,7 @@ Wiki.js 3 ist eine quelloffene Wiki-Software (Node.js) mit Markdown- und visuell
 Benutzer- und Rechteverwaltung und Suche. Dieser Stack betreibt Wiki.js zusammen mit einer
 PostgreSQL-Datenbank hinter dem zentralen Traefik-Proxy (Let's Encrypt, HTTP→HTTPS-Redirect).
 
-Ein Stack bedient mehrere Domains (Host-Regel im Compose-Label), siehe `docker-compose.yml`.
+Ein Stack bedient mehrere Domains (Host-Regel in der Variable `HOSTRULE`), siehe `.env`.
 
 ## Projektseite auf GitHub
 

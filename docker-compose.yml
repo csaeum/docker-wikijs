@@ -40,11 +40,11 @@ services:
       - traefik.enable=true
       - traefik.docker.network=traefik_proxy_network
       # HTTP -> HTTPS redirect
-      - traefik.http.routers.wikijs-http.rule=Host(`doku.clicklocal.de`) || Host(`doku.kaiguru.eu`) || Host(`wiki.web-seo-consulting.eu`)
+      - traefik.http.routers.wikijs-http.rule=${HOSTRULE}
       - traefik.http.routers.wikijs-http.entrypoints=web-http
       - traefik.http.routers.wikijs-http.middlewares=redirect-to-https@file
       # HTTPS router
-      - traefik.http.routers.wikijs.rule=Host(`doku.clicklocal.de`) || Host(`doku.kaiguru.eu`) || Host(`wiki.web-seo-consulting.eu`)
+      - traefik.http.routers.wikijs.rule=${HOSTRULE}
       - traefik.http.routers.wikijs.entrypoints=websecure-https
       - traefik.http.routers.wikijs.tls.certresolver=letsEncrypt
       - traefik.http.routers.wikijs.middlewares=security-headers@file,compression@file

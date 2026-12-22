@@ -58,9 +58,9 @@ Beide Ordner gehören **nicht** ins Git (`volumes/` ist in `.gitignore`).
 
 ## 4. Domains
 
-Die Host-Regel steht in den Traefik-Labels des Dienstes `wiki` in `docker-compose.yml` und
-gilt für den HTTP-Router (Redirect) und den HTTPS-Router. Weitere Domains dort in beiden
-Regeln ergänzen, danach `docker compose up -d`.
+Die Domains stehen in der Variable `HOSTRULE` (`.env.local`, Vorlage in `.env`) und gelten für
+den HTTP-Router (Redirect) und den HTTPS-Router. Weitere Domains dort mit `|| Host(...)`
+ergänzen, danach `docker compose --env-file .env --env-file .env.local up -d`.
 
 ---
 
