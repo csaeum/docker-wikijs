@@ -58,9 +58,9 @@ Beide Ordner gehören **nicht** ins Git (`volumes/` ist in `.gitignore`).
 
 ## 4. Domains
 
-Die Host-Regel steht in den Traefik-Labels des Dienstes `wiki` in `docker-compose.yml` und
-gilt für den HTTP-Router (Redirect) und den HTTPS-Router. Weitere Domains dort in beiden
-Regeln ergänzen, danach `docker compose up -d`.
+Die Domains stehen in der Variable `HOSTRULE` (`.env.local`, Vorlage in `.env`) und gelten für
+den HTTP-Router (Redirect) und den HTTPS-Router. Weitere Domains dort mit `|| Host(...)`
+ergänzen, danach `docker compose --env-file .env --env-file .env.local up -d`.
 
 ---
 
@@ -99,6 +99,25 @@ docker compose logs -f wiki                                      # Wiki.js-Log
 docker compose logs -f db                                        # Datenbank-Log
 docker compose down                                              # Stoppen (Daten bleiben erhalten)
 ```
+
+---
+
+## 8. CI/CD & Releases
+
+Die Pipeline (`.forgejo/workflows/ci.yml`) läuft self-hosted auf Forgejo, ganz ohne externe Actions (Checkout per `git clone`):
+
+- **`security`**: Gitleaks (Historie), Trivy und Semgrep.
+- **`validate`**: `docker compose config -q` und `yamllint` (relaxed).
+- **`release`** (nur Tag `vJJJJ-MM-X`): baut ein schlankes Deploy-ZIP und legt ein **Forgejo-Release** mit Änderungsliste an. Die Liste kommt aus den Commits seit dem vorigen Release.
+
+Release auslösen (nach dem Merge in `main`):
+
+```bash
+git tag -a v2026-12-1 -m "Release v2026-12-1"
+git push origin v2026-12-1
+```
+
+Details siehe `CICD-Actions.md`.
 
 <!-- README.md - Wiki.js - ENDE -->
 

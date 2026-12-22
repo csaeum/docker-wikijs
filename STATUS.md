@@ -7,11 +7,11 @@ updated: 2026-12-21
 ## Aktueller Stand — 2026-12-21
 
 **Aktives Issue:** keines
-**Nächster Schritt:** Lokales Git-Repo initialisieren, Branch `feature/ci-setup` anlegen, ersten Commit auf ausdrücklichen Wunsch; danach CI nach dem Vorbild von `docker-ofelia-cronjobs` (`.forgejo/`, `.github/`, `CICD-Actions.md`).
-**Blocker / Offene Fragen:** Zertifikat und Erreichbarkeit der Domains von außen noch nicht geprüft (nur lokal getestet). Der Push-Mirror nach GitHub ist noch nicht eingerichtet.
+**Nächster Schritt:** CI-Dateien (`.forgejo/`, `.github/`, `CICD-Actions.md`) auf `feature/ci-setup` committen und pushen, den Forgejo-Lauf prüfen, dann per Pull Request nach `main` mergen und den ersten Release-Tag `vJJJJ-MM-X` setzen. Danach DB-Backup.
+**Blocker / Offene Fragen:** keine. Die Domains sind von außen erreichbar (HTTP→HTTPS-Redirect, gültiges Zertifikat, HTTP/2 200).
 **Stolperfallen:**
 - Traefik kennt nur die Entrypoints `web-http` und `websecure-https`. Ein Label mit `websecure` erzeugt keinen Router und ergibt 404.
-- Der DNS-Eintrag einer Domain muss auf den Server zeigen (der Server hat nur IPv6, also AAAA). Ein alter A-Eintrag auf einen anderen Host führt dort ins Leere.
+- Der DNS-Eintrag einer Domain muss auf den Server zeigen (A und AAAA). Ein alter A-Eintrag auf einen anderen Host führt dort ins Leere. Nach einer DNS-Änderung liefern lokale Resolver noch bis zu zwei Stunden (TTL) den alten Eintrag; öffentliche Resolver wie Cloudflare zeigen den neuen Stand früher.
 - Das Image `ghcr.io/requarks/wiki:3` ist ein beweglicher Tag; Pinning auf `3.11` oder `3.11.0` ist möglich.
 
 ## Offene Themen
