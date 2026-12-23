@@ -7,6 +7,9 @@ PostgreSQL-Datenbank hinter dem zentralen Traefik-Proxy (Let's Encrypt, HTTP→H
 
 Ein Stack bedient mehrere Domains (Host-Regel in der Variable `HOSTRULE`), siehe `.env`.
 
+Die Datenbank wird über Labels (`docker-backup.*`) vom Stack `docker-docker-backup-backups`
+gesichert (alle 6 Stunden, 8 Generationen).
+
 ## Projektseite auf GitHub
 
 <https://github.com/requarks/wiki>

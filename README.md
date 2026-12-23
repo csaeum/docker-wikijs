@@ -54,6 +54,17 @@ Danach das Passwort im Wiki ändern.
 
 Beide Ordner gehören **nicht** ins Git (`volumes/` ist in `.gitignore`).
 
+### Backup der Datenbank
+
+Der DB-Container trägt die Labels `docker-backup.*`. Der Stack `docker-docker-backup-backups`
+(Image `shyim/docker-backup`) liest sie und zieht **alle 6 Stunden** einen Dump, aufbewahrt
+werden **8 Generationen**. Die Dumps liegen auf dem Server im zentralen Backup-Verzeichnis,
+im Unterordner `mein-wikijs-db-1/db/<Datum>/`. Voraussetzung ist, dass der Backup-Stack läuft.
+
+Wiederherstellen: den Dump (`*.tar.zst`) entpacken und per `psql` in die Datenbank `wiki` einspielen.
+Vorher `wiki` stoppen (`docker compose stop wiki`) und den Dump zuerst in einer Test-Datenbank prüfen.
+Die Ordner `volumes/wiki-data` sind kein Teil des DB-Backups.
+
 ---
 
 ## 4. Domains
