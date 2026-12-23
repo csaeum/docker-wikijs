@@ -14,6 +14,13 @@ name: Release-Checks
   push:
     tags:
       - 'v[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9]+'
+  # Manual run for a tag that already exists (e.g. to add the release afterwards)
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing release tag, e.g. v2026-12-1"
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -39,3 +46,43 @@ jobs:
 
       - name: Analyze
         uses: github/codeql-action/analyze@33d7b85da1a04171e211befe2c739303b9a4c066 # v4.39.3
+
+  release:
+    # The push mirror does not transfer releases, so the GitHub release with ZIP is created here.
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+    steps:
+      - name: Check tag format
+        run: |
+          echo "${RELEASE_TAG}" | grep -E '^v[0-9]{4}-[0-9]{2}-[0-9]+$' \
+            || { echo "Tag ${RELEASE_TAG} does not match vYYYY-MM-X"; exit 1; }
+
+      - name: Checkout with full history
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.RELEASE_TAG }}
+          fetch-depth: 0
+
+      - name: Build ZIP and release notes
+        run: |
+          REPO="${GITHUB_REPOSITORY##*/}"
+          mkdir -p dist
+          # ZIP from the tag via git archive, folder name inside the ZIP is the repo name
+          git archive --format=zip --prefix="${REPO}/" -o "dist/${REPO}-${RELEASE_TAG}.zip" "${RELEASE_TAG}"
+          bash .forgejo/scripts/release-notes.sh "${RELEASE_TAG}" > "${RUNNER_TEMP}/notes.md"
+          echo "ZIP=dist/${REPO}-${RELEASE_TAG}.zip" >> "$GITHUB_ENV"
+
+      - name: Create GitHub release and attach ZIP (idempotent)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "${RELEASE_TAG}" >/dev/null 2>&1; then
+            gh release edit "${RELEASE_TAG}" --notes-file "${RUNNER_TEMP}/notes.md"
+            gh release upload "${RELEASE_TAG}" "${ZIP}" --clobber
+          else
+            gh release create "${RELEASE_TAG}" "${ZIP}" --title "${RELEASE_TAG}" --notes-file "${RUNNER_TEMP}/notes.md" --verify-tag
+          fi
