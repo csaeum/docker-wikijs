@@ -7,7 +7,7 @@ updated: 2026-12-27
 ## Aktueller Stand — 2026-12-27
 
 **Aktives Issue:** keines
-**Nächster Schritt:** Im Wiki das temporäre Admin-Passwort ändern (`ADMIN_PASS` wirkt nur beim ersten Start). Danach optional die Wiederherstellung eines Dumps in einer Wegwerf-Datenbank testen.
+**Nächster Schritt:** Im Wiki das temporäre Admin-Passwort ändern (`ADMIN_PASS` wirkt nur beim ersten Start).
 **Blocker / Offene Fragen:** keine. Die Domains sind von außen erreichbar (HTTP→HTTPS-Redirect, gültiges Zertifikat, HTTP/2 200).
 **Stolperfallen:**
 - Traefik kennt nur die Entrypoints `web-http` und `websecure-https`. Ein Label mit `websecure` erzeugt keinen Router und ergibt 404.
@@ -20,10 +20,10 @@ updated: 2026-12-27
 
 ### Backup-Umfang
 
-Die PostgreSQL-Daten werden über die Labels `docker-backup.*` am DB-Container vom Stack `docker-docker-backup-backups` gesichert (alle 6 Stunden, 8 Generationen). Die Dumps sind geprüft und lassen sich entpacken. Eine echte Wiederherstellung wurde noch nicht getestet.
+Die PostgreSQL-Daten werden über die Labels `docker-backup.*` am DB-Container vom Stack `docker-docker-backup-backups` gesichert (alle 6 Stunden, 8 Generationen). Die Wiederherstellung wurde am 2026-12-27 in einer Wegwerf-Datenbank getestet (66 Tabellen, keine Fehler, Zeilenzahlen wie in der Live-DB bis auf eine später angelegte Seite).
 
 **Warum:** Wiki.js speichert die Inhalte in der DB; ohne Backup geht bei einem Datenträgerfehler alles verloren.
-**Anwenden:** Vor größeren Änderungen am Wiki den neuesten Dump prüfen. Eine Wiederherstellung zuerst in einer Test-Datenbank ausprobieren (siehe README).
+**Anwenden:** Vor größeren Änderungen am Wiki den neuesten Dump prüfen. Eine Wiederherstellung zuerst in einer Test-Datenbank ausprobieren (siehe README). Der Dump legt die Datenbank `wiki` selbst neu an: Beim Einspielen mit der Datenbank `postgres` verbinden, nicht mit `wiki`.
 
 ## Streng beachten (prüft kein Test)
 
