@@ -61,9 +61,20 @@ Der DB-Container trägt die Labels `docker-backup.*`. Der Stack `docker-docker-b
 werden **8 Generationen**. Die Dumps liegen auf dem Server im zentralen Backup-Verzeichnis,
 im Unterordner `mein-wikijs-db-1/db/<Datum>/`. Voraussetzung ist, dass der Backup-Stack läuft.
 
-Wiederherstellen: den Dump (`*.tar.zst`) entpacken und per `psql` in die Datenbank `wiki` einspielen.
-Vorher `wiki` stoppen (`docker compose stop wiki`) und den Dump zuerst in einer Test-Datenbank prüfen.
-Die Ordner `volumes/wiki-data` sind kein Teil des DB-Backups.
+Wiederherstellen: den Dump (`*.tar.zst`) entpacken, er enthält die Datei `wiki.sql`. Der Dump
+enthält `DROP DATABASE wiki` und `CREATE DATABASE wiki`. Er muss sich deshalb mit der Datenbank
+`postgres` verbinden (nicht mit `wiki`), sonst bricht er mit „cannot drop the currently open
+database“ ab. Die Wiki.js-Tabellen liegen im Schema `wiki` (nicht in `public`).
+
+```bash
+docker compose stop wiki
+docker compose exec -T db psql -U wikijs -d postgres < wiki.sql
+docker compose start wiki
+```
+
+Den Dump zuerst in einer Wegwerf-Datenbank prüfen (eigener `postgres:17`-Container ohne Netz). Das
+wurde am 2026-12-27 mit einem Dump getestet: 66 Tabellen, ohne Fehler. Die Ordner `volumes/wiki-data`
+sind kein Teil des DB-Backups.
 
 ---
 
